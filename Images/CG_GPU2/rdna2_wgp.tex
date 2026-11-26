@@ -1,0 +1,41 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu control, minimum width=110mm] (scheduler) at (6.2,8.6) {Общее управление Workgroup Processor};
+	
+	\foreach \i/\x in {0/3.1,1/9.3}{
+		\node[gpu shader, minimum width=52mm, minimum height=55mm] (cu\i) at (\x,5.25) {};
+		\node[font=\bfseries] at (\x,7.35) {Compute Unit \i};
+		\node[draw, fill=cyan!30, minimum width=40mm, minimum height=7mm] (simd\i a) at (\x,6.45) {SIMD32 A};
+		\node[draw, fill=cyan!30, minimum width=40mm, minimum height=7mm] (simd\i b) at (\x,5.35) {SIMD32 B};
+		\node[gpu memory, minimum width=40mm, minimum height=7mm] (local\i) at (\x,4.2) {L0, LDS и регистры};
+		\node[gpu special, minimum width=40mm, minimum height=9mm] (rt\i) at (\x,3.05) {Ray Accelerator};
+	}
+	
+	\node[gpu memory, minimum width=110mm] (l1) at (6.2,1.4) {Общий кэш L1 и текстурные блоки};
+	\node[gpu memory, minimum width=110mm] (l2) at (6.2,0) {Кэш L2};
+	\node[gpu memory, minimum width=110mm] (cache) at (6.2,-1.4) {Infinity Cache и контроллеры GDDR6};
+	
+	\begin{scope}[on background layer]
+		\node[gpu border, fit=(scheduler)(cu0)(cu1), label={[gpu label]above left:RDNA 2 Workgroup Processor}] (wgp) {};
+	\end{scope}
+	
+	\draw[gpu arrow] (scheduler) -- (cu0.north);
+	\draw[gpu arrow] (scheduler) -- (cu1.north);
+	\foreach \i in {0,1}{
+		\draw[gpu data] (cu\i.south) -- (l1.north -| cu\i.south);
+	}
+	\draw[gpu data] (l1) -- (l2);
+	\draw[gpu data] (l2) -- (cache);
+	
+	\node[gpu label, text width=82mm] at (6.2,-2.7) {Два CU объединены общими ресурсами;\\RT-операции ускоряются отдельным блоком в каждом CU};
+\end{tikzpicture}
+\end{document}

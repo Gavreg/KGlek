@@ -1,0 +1,27 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[font=\bfseries] at (6,7) {Традиционный путь};
+	\node[gpu io, minimum width=30mm] (vertices) at (0,5.8) {Вершины};
+	\node[gpu fixed, minimum width=34mm] (vs) at (4.5,5.8) {Вершинный шейдер};
+	\node[gpu fixed, minimum width=34mm] (primitive) at (9,5.8) {Сборка примитивов};
+	\node[gpu fixed, minimum width=30mm] (raster0) at (13.5,5.8) {Растеризация};
+	\draw[gpu arrow] (vertices) -- (vs);
+	\draw[gpu arrow] (vs) -- (primitive);
+	\draw[gpu arrow] (primitive) -- (raster0);
+	
+	\node[font=\bfseries] at (6,3.8) {Mesh shader pipeline};
+	\node[gpu memory, minimum width=30mm, minimum height=18mm] (meshlets) at (0,2.4) {Meshlets\\небольшие группы\\треугольников};
+	\node[gpu shader, minimum width=38mm, minimum height=18mm] (mesh) at (5,2.4) {Mesh shader\\отбор, LOD, генерация\\примитивов группой};
+	\node[gpu fixed, minimum width=30mm] (raster1) at (13.5,2.4) {Растеризация};
+	\draw[gpu arrow] (meshlets) -- (mesh);
+	\draw[gpu arrow] (mesh) -- node[above]{только нужные meshlets} (raster1);
+	
+	\node[gpu label] at (7,0.25) {Обработка группы геометрии в вычислительной модели вместо последовательной подачи отдельных вершин};
+\end{tikzpicture}
+\end{document}

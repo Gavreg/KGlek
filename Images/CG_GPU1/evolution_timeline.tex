@@ -1,0 +1,24 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\draw[-Latex, very thick] (0,0) -- (18,0);
+	\foreach \x/\year/\name/\tint in {
+		1/1999/{GeForce 256\\аппаратный T\&L}/orange,
+		4.2/2001/{Программируемые\\шейдеры}/cyan,
+		7.4/2006/{Tesla\\унификация}/cyan,
+		10.5/{2010--2012}/{Fermi и GCN\\память и вычисления}/blue,
+		13.4/2018/{Turing\\RT и Tensor}/red,
+		16.3/{2020---\dots}/{Гетерогенные\\GPU}/violet%
+	}{
+		\fill[color=\tint] (\x,0) circle(3pt);
+		\node[gpu block, fill=\tint!15, minimum width=25mm, minimum height=15mm] at (\x,2) {\textbf{\year}\\[3pt]\name};
+		\draw[thick, color=\tint] (\x,0) -- (\x,1.15);
+	}
+	\node[gpu label] at (9,-0.8) {От переноса фиксированных стадий к программируемому и гетерогенному процессору};
+\end{tikzpicture}
+\end{document}

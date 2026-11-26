@@ -1,0 +1,45 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu io, minimum width=34mm] (host) at (6.8,9.4) {Командный процессор};
+	\node[gpu control, minimum width=48mm, minimum height=12mm] (scheduler) at (6.8,7.8) {Распределитель работы};
+	
+	\node[gpu label, align=left] (work) at (0.5,7.8) {Вершины\\[3pt]Примитивы\\[3pt]Фрагменты\\[3pt]Вычислительные\\задачи};
+	\draw[gpu arrow] (work.east) -- (scheduler.west);
+	\draw[gpu arrow] (host) -- (scheduler);
+	
+	\foreach \i/\x in {1/1.8,2/6.8,3/11.8}{
+		\node[gpu shader, minimum width=42mm, minimum height=34mm] (sm\i) at (\x,4.85) {};
+		\node[font=\bfseries] at (\x,6.05) {SM \i};
+		\foreach \row in {0,1}{
+			\foreach \col in {0,1,2,3}{
+				\node[draw, fill=cyan!30, minimum width=6mm, minimum height=5mm] at ({\x-1.35+\col*0.9},{5.35-\row*0.8}) {SP};
+			}
+		}
+		\node[gpu memory, minimum width=30mm, minimum height=7mm] at (\x,3.65) {L1 / Shared};
+	}
+	\node[gpu border, fit=(sm1)(sm3)] (array) {};
+	
+	\node[gpu fixed, minimum width=32mm] (raster) at (15.6,5.4) {Растеризация\\и ROP};
+	\node[gpu memory, minimum width=48mm] (l2) at (6.8,1.75) {Кэш L2 и межсоединение};
+	\node[gpu memory, minimum width=48mm] (vram) at (6.8,0.15) {Контроллеры памяти и VRAM};
+	
+	\foreach \i in {1,2,3}{
+		\draw[gpu arrow] (scheduler.south) -- (sm\i.north);
+		\draw[gpu data] (sm\i.south) -- (l2.north -| sm\i.south);
+	}
+	\draw[gpu arrow] (sm3.east) -- (raster.west);
+	\draw[gpu data] (raster.south) |- (l2.east);
+	\draw[gpu data] (l2) -- (vram);
+	
+	\node[gpu label, text width=46mm] at (6.8,-1.15) {Один процессорный массив обслуживает\\разные стадии и вычислительные задачи};
+\end{tikzpicture}
+\end{document}

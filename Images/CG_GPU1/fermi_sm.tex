@@ -1,0 +1,50 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu control, minimum width=42mm] (sched1) at (3.2,7.8) {Планировщик warp 1\\Диспетчер команд};
+	\node[gpu control, minimum width=42mm] (sched2) at (8.2,7.8) {Планировщик warp 2\\Диспетчер команд};
+	
+	\node[gpu shader, minimum width=42mm, minimum height=30mm] (cores1) at (3.2,5.45) {};
+	\node[gpu shader, minimum width=42mm, minimum height=30mm] (cores2) at (8.2,5.45) {};
+	\node[font=\bfseries] at (3.2,6.45) {16 CUDA-ядер};
+	\node[font=\bfseries] at (8.2,6.45) {16 CUDA-ядер};
+	\foreach \base/\name in {3.2/cores1,8.2/cores2}{
+		\foreach \row in {0,1}{
+			\foreach \col in {0,1,2,3}{
+				\node[draw, fill=cyan!30, minimum width=6mm, minimum height=5mm] at ({\base-1.35+\col*0.9},{5.85-\row*0.85}) {FP};
+			}
+		}
+	}
+	
+	\node[gpu special, minimum width=42mm] (lsu) at (3.2,3.35) {16 блоков загрузки/хранения};
+	\node[gpu special, minimum width=42mm] (sfu) at (8.2,3.35) {4 блока специальных функций};
+	\node[gpu memory, minimum width=90mm] (registers) at (5.7,2.05) {Регистровый файл};
+	\node[gpu memory, minimum width=90mm] (l1) at (5.7,0.75) {64 КБ: L1 кэш / разделяемая память};
+	\node[gpu memory, minimum width=56mm] (l2) at (5.7,-1) {Общий кэш L2};
+	\node[gpu memory, minimum width=56mm] (vram) at (5.7,-2.35) {Видеопамять};
+	
+	\begin{scope}[on background layer]
+		\node[gpu border, fit=(sched1)(sched2)(cores1)(cores2)(lsu)(sfu)(registers)(l1), label={[gpu label]above left:Streaming Multiprocessor (SM)}] (sm) {};
+	\end{scope}
+	
+	\draw[gpu arrow] (sched1) -- (cores1);
+	\draw[gpu arrow] (sched1.east) -- (cores2.north west);
+	\draw[gpu arrow] (sched2) -- (cores2);
+	\draw[gpu arrow] (sched2.west) -- (cores1.north east);
+	\draw[gpu data] (cores1) -- (lsu);
+	\draw[gpu data] (cores2) -- (sfu);
+	\draw[gpu data] (lsu) -- (registers);
+	\draw[gpu data] (sfu) -- (registers);
+	\draw[gpu data] (registers) -- (l1);
+	\draw[gpu data] (l1) -- (l2);
+	\draw[gpu data] (l2) -- (vram);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,29 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu io, minimum width=25mm] (input) at (-1,3.4) {Сцена};
+	\node[gpu control, minimum width=31mm, minimum height=17mm] (transform) at (3.4,3.4) {Преобразование\\вершин};
+	\node[gpu control, minimum width=31mm, minimum height=17mm] (light) at (3.4,1.2) {Освещение\\вершин};
+	\node[gpu fixed, minimum width=32mm, minimum height=17mm] (raster) at (9.5,3.4) {Растеризация};
+	\node[gpu fixed, minimum width=32mm, minimum height=17mm] (pixel) at (9.5,1.2) {Текстурирование\\и запись пикселей};
+	\node[gpu memory, minimum width=27mm,] at ($(raster)!0.5!(pixel)+(4,0)$) (framebuffer) {Кадровый буфер};
+	
+	\node[gpu border, fit=(transform)(light), label={[gpu label]above:CPU}] (cpu) {};
+	\node[gpu border, fit=(raster)(pixel)(framebuffer), label={[gpu label]above:3D-ускоритель}] (gpu) {};
+	
+	\draw[gpu arrow] (input) -- (transform);
+	\draw[gpu arrow] (transform) -- (light);
+	\draw[gpu arrow] let \p1=(light.east), \p2 = (raster.west), \p3=($(\p1)!0.5!(\p2)$) in 
+	(\p1)--(\x3,\y1)--(\x3,\y2)--(\p2)
+	 node[sloped, pos=0, align=center, above] {преобразованные\\вершины}; 
+	\draw[gpu arrow] (raster) -- (pixel);
+	\draw[gpu arrow] (pixel.east) -| (framebuffer.south);
+	\node[red, font=\bfseries] at (3.4,-0.25) {Узкое место: рост числа вершин нагружает CPU};
+\end{tikzpicture}
+
+\end{document}

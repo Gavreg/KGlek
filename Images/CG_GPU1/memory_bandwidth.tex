@@ -1,0 +1,41 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu shader, minimum width=2cm, minimum height=1cm] (gpu)  {GPU};
+	\node[gpu memory,  minimum width=2cm, minimum height=1cm, right = 2cm of gpu] (controller)  {Контроллер\\памяти};
+	\node[gpu memory, minimum width=2cm, minimum height=1cm, right = 2cm of controller] (vram) {SDR / DDR SDRAM};
+	\draw[gpu data] (gpu) -- (controller);
+	\draw[gpu data, line width=3pt] (controller) -- node[above,  shift={(0cm, 0.5cm)}]{шина шириной $W$ бит} (vram);
+	
+%	\node[gpu block, minimum width=82mm, minimum height=16mm] at (6,1.6) {$B=\dfrac{W}{8}\,f\,n$\\[3pt]$f$ --- частота, $n$ --- передач за такт};
+	
+\end{tikzpicture}
+
+\begin{tikzpicture} [
+	dot/.style={fill=red, draw=none,circle, minimum size=4pt, inner sep=0pt}
+	]
+	\draw[-Stealth] (-0.3,0) -- (5.3,0) node [above] {$t$};
+	
+	\draw[blue,thin] (0,0.2) -- ++(right:1) -- ++ (up:1) node[dot]{} -- ++(right:1) -- ++(down:1)-- ++(right:1) -- ++ (up:1) node[dot]{} -- ++(right:1) -- ++(down:1)-- ++(right:1); 
+	
+	\draw (2.5,0) node[below] {Single Data Rate (SDR)  \quad $n=1$};
+
+\end{tikzpicture}
+
+\begin{tikzpicture} [
+	dot/.style={fill=red, draw=none,circle, minimum size=4pt, inner sep=0pt}
+	]
+	\draw[-Stealth] (-0.3,0) -- (5.3,0) node [above] {$t$};
+	
+	\draw[blue,thin] (0,0.2) -- ++(right:1) -- ++ (up:1) node[dot]{} -- ++(right:1) node[dot]{} -- ++(down:1)-- ++(right:1) -- ++ (up:1) node[dot]{} -- ++(right:1) node[dot]{} -- ++(down:1)-- ++(right:1); 
+	
+	\draw (2.5,0) node[below] {Double Data Rate (DDR)  \quad $n=2$};
+	
+\end{tikzpicture}
+
+\end{document}

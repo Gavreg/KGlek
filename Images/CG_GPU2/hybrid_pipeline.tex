@@ -1,0 +1,25 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu io, minimum width=28mm] (scene) at (0,4) {Сцена};
+	\node[gpu fixed, minimum width=39mm, minimum height=18mm] (raster) at (4,5.3) {Растеризация\\G-buffer и материалы};
+	\node[gpu special, minimum width=39mm, minimum height=18mm] (rt) at (4,2.7) {Трассировка лучей\\отдельные эффекты};
+	\node[gpu shader, minimum width=39mm, minimum height=18mm] (denoise) at (9,2.7) {Вычислительные шейдеры\\шумоподавление};
+	\node[gpu shader, minimum width=39mm, minimum height=18mm] (combine) at (9,5.3) {Комбинирование\\освещения};
+	\node[gpu special, minimum width=39mm, minimum height=18mm] (upscale) at (14,4) {Временное накопление\\и масштабирование};
+	\node[gpu io, minimum width=28mm] (frame) at (18,4) {Кадр};
+	\draw[gpu arrow] (scene) -- (raster);
+	\draw[gpu arrow] (scene) -- (rt);
+	\draw[gpu arrow] (rt) -- (denoise);
+	\draw[gpu arrow] (denoise) -- (combine);
+	\draw[gpu arrow] (raster) -- (combine);
+	\draw[gpu arrow] (combine) -- (upscale);
+	\draw[gpu arrow] (upscale) -- (frame);
+	\node[gpu label] at (9,0.9) {Растеризация, RT и нейросетевая обработка решают разные части одной задачи};
+\end{tikzpicture}
+\end{document}

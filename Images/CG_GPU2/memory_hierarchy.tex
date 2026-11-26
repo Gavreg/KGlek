@@ -1,0 +1,22 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu memory, minimum width=42mm] (registers) at (3,6.5) {Регистры\\данные потока};
+	\node[gpu memory, minimum width=58mm] (l1) at (3,4.9) {L1 / Shared Memory\\данные блока потоков};
+	\node[gpu memory, minimum width=74mm] (l2) at (3,3.3) {Кэш L2\\общий для вычислительных блоков};
+	\node[gpu memory, minimum width=90mm] (vram) at (3,1.7) {Видеопамять\\текстуры, буферы, геометрия};
+	\draw[gpu data] (registers) -- (l1);
+	\draw[gpu data] (l1) -- (l2);
+	\draw[gpu data] (l2) -- (vram);
+	
+	\draw[-Latex, thick, red] (9,1.2) -- node[midway, right, align=left]{растут задержка\\и ёмкость} (9,7);
+	\draw[-Latex, thick, blue] (11,7) -- node[midway, right, align=left]{выше скорость,\\меньше область доступа} (11,1.2);
+	\node[gpu label, text width=48mm] at (15,4.9) {Локальность обращений\\и повторное использование\\уменьшают трафик VRAM};
+	\node[gpu label, text width=48mm] at (15,2.3) {Регистры и Shared Memory\\ограничивают число\\одновременных работ};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,35 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu special, minimum width=33mm] (root) at (3,7) {BVH: вся сцена};
+	\node[gpu special, minimum width=28mm] (a) at (1.2,5.4) {Объём A};
+	\node[gpu special, minimum width=28mm] (b) at (4.8,5.4) {Объём B};
+	\node[gpu fixed] (t0) at (0,3.5) {$T_0$};
+	\node[gpu fixed] (t1) at (2.4,3.5) {$T_1$};
+	\node[gpu fixed] (t2) at (4.2,3.5) {$T_2$};
+	\node[gpu fixed] (t3) at (6,3.5) {$T_3$};
+	\draw[gpu arrow] (root) -- (a);
+	\draw[gpu arrow] (root) -- (b);
+	\draw[gpu arrow] (a) -- (t0);
+	\draw[gpu arrow] (a) -- (t1);
+	\draw[gpu arrow] (b) -- (t2);
+	\draw[gpu arrow] (b) -- (t3);
+	
+	\node[gpu special, minimum width=42mm, minimum height=24mm] (rt) at (10,5.4) {RT-ядро\\обход BVH\\тест луч--треугольник};
+	\node[gpu shader, minimum width=38mm, minimum height=18mm] (shader) at (15,5.4) {Шейдер попадания\\материал и освещение};
+	\draw[gpu arrow] (root.east) -- (rt.west);
+	\draw[gpu arrow] (rt) -- node[above]{попадание} (shader);
+	
+	\coordinate (origin) at (8,1.5);
+	\draw[-Latex, very thick, blue] (origin) -- node[above, black]{луч} (14.5,3.2);
+	\draw[thick] (12.3,0.8) -- (13.5,2.65) -- (15,1.1) -- cycle;
+	\fill[red] (13.42,2.62) circle(2.5pt);
+	\draw[red, dashed] (13.42,2.62) -- (rt.south);
+	\node[gpu label] at (8,-0.1) {Аппаратно выполняются поиск пересечений; обработка результата остаётся программируемой};
+\end{tikzpicture}
+\end{document}

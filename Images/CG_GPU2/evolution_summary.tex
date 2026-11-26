@@ -1,0 +1,23 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu fixed, minimum width=34mm, minimum height=38mm] (fixed) at (0,3.5) {Фиксированный\\конвейер\\[6pt]аппаратные\\стадии};
+	\node[gpu shader, minimum width=34mm, minimum height=38mm] (programmable) at (5,3.5) {Программируемый\\конвейер\\[6pt]отдельные\\шейдеры};
+	\node[gpu shader, minimum width=34mm, minimum height=38mm] (unified) at (10,3.5) {Унифицированный\\GPU\\[6pt]общий массив\\потоков};
+	\node[gpu special, minimum width=38mm, minimum height=38mm] (heterogeneous) at (15.3,3.5) {Гетерогенный GPU\\[6pt]CUDA / CU\\RT / AI\\память и кэши};
+	\draw[gpu arrow] (fixed) -- node[above]{программа} (programmable);
+	\draw[gpu arrow] (programmable) -- node[above]{баланс работы} (unified);
+	\draw[gpu arrow] (unified) -- node[above]{специализация} (heterogeneous);
+	
+	\node[gpu label] at (0,0.7) {перенос работы\\с CPU};
+	\node[gpu label] at (5,0.7) {гибкость\\алгоритмов};
+	\node[gpu label] at (10,0.7) {массовый\\параллелизм};
+	\node[gpu label] at (15.3,0.7) {эффективное выполнение\\разных типов работы};
+	\node[font=\bfseries] at (7.7,-0.65) {Развитие архитектуры устраняет узкие места предыдущего поколения};
+\end{tikzpicture}
+\end{document}

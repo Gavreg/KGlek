@@ -1,0 +1,25 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu control, minimum width=36mm, minimum height=18mm] (scheduler) at (0,4) {Планировщик\\выбирает warp};
+	\foreach \w/\y in {0/6,1/4,2/2}{
+		\node[gpu shader, minimum width=18mm] (warp\w) at (4,\y) {Warp \w};
+		\foreach \t in {0,1,2,3,4,5,6,7}{
+			\node[draw, fill=cyan!20, minimum width=5mm, minimum height=6mm] at ({6+\t*0.65},\y) {\tiny \t};
+		}
+		\node at (11.65,\y) {$\dots$};
+		\node[gpu label] at (12.8,\y) {32 потока};
+	}
+	\draw[gpu arrow] (scheduler) -- (warp1);
+	\node[gpu fixed, minimum width=45mm] (instruction) at (15,4) {Одна инструкция\\для активных потоков};
+	\draw[gpu arrow] (12.2,4) -- (instruction);
+	
+	\node[gpu special, minimum width=70mm, minimum height=15mm] at (7,0.25) {Ветвление: часть потоков маскируется,\\затем выполняется другой путь};
+	\node[gpu label] at (7,-1) {Переключение между warp скрывает ожидание памяти};
+\end{tikzpicture}
+\end{document}

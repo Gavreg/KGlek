@@ -1,0 +1,25 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[font=\bfseries] at (3.3,7) {Монолитный GPU};
+	\node[gpu shader, minimum width=58mm, minimum height=48mm] (mono) at (3.3,3.8) {};
+	\node[gpu control, minimum width=42mm] at (3.3,5.35) {Фронтенд};
+	\node[draw, fill=cyan!30, minimum width=42mm, minimum height=12mm] at (3.3,3.8) {Вычислительные массивы};
+	\node[gpu memory, minimum width=42mm] at (3.3,2.25) {Кэш и контроллеры памяти};
+	
+	\node[font=\bfseries] at (11.4,7) {Модульная компоновка};
+	\node[gpu shader, minimum width=45mm, minimum height=31mm] (compute) at (10.4,4.4) {Compute die\\SM / CU, RT / AI};
+	\node[gpu memory, minimum width=29mm, minimum height=31mm] (iodie) at (14.2,4.4) {I/O die\\память, PCIe,\\дисплей};
+	\node[gpu memory, minimum width=40mm] (cache) at (12.3,1.7) {Кэш / дополнительный модуль};
+	\draw[gpu data, line width=2pt] (compute) -- (iodie);
+	\node[gpu label] at (12.3,6.2) {межмодульное соединение};
+	\draw[gpu data] (compute) -- (cache);
+	\draw[gpu data] (iodie) -- (cache);
+	\node[gpu label] at (7.4,-0.1) {Модульность меняет организацию кристалла, но требует эффективного обмена данными между частями};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,39 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu io, minimum width=34mm] (host) at (7.5,8.7) {Интерфейс системной шины};
+	\node[gpu fixed, minimum width=46mm] (tl) at (7.5,7.1) {Вершинный блок\\Transform and Lighting};
+	\node[gpu fixed, minimum width=46mm] (setup) at (7.5,5.5) {Подготовка треугольников\\и растеризация};
+	
+	\foreach \i/\x in {1/1.8,2/5.6,3/9.4,4/13.2}{
+		\node[gpu fixed, minimum width=30mm, minimum height=15mm] (pipe\i) at (\x,3.55) {Пиксельный\\конвейер \i\\[2pt]\footnotesize Текстурирование};
+	}
+	
+	\node[gpu fixed, minimum width=58mm] (rop) at (7.5,1.75) {Проверки и смешивание фрагментов\\ROP};
+	\node[gpu memory, minimum width=46mm] (controller) at (7.5,0.35) {Контроллер видеопамяти};
+	\node[gpu memory, minimum width=64mm] (vram) at (7.5,-1.2) {SDR / DDR SDRAM\\текстуры, Z-буфер, кадровый буфер};
+	\node[gpu io, minimum width=22mm] (cpu) at (-1.2,8.7) {CPU};
+	
+	\begin{scope}[on background layer]
+		\node[gpu border, fit=(host)(tl)(setup)(pipe1)(pipe4)(rop)(controller), label={[gpu label]above left:GeForce 256}] (gpu) {};
+	\end{scope}
+	
+	\draw[gpu arrow] (cpu) -- (host);
+	\draw[gpu arrow] (host) -- (tl);
+	\draw[gpu arrow] (tl) -- (setup);
+	\foreach \i in {1,2,3,4}{
+		\draw[gpu arrow] (setup.south) -- (pipe\i.north);
+		\draw[gpu arrow] (pipe\i.south) -- (rop.north -| pipe\i.south);
+	}
+	\draw[gpu arrow] (rop) -- (controller);
+	\draw[gpu data] (controller) -- (vram);
+\end{tikzpicture}
+\end{document}

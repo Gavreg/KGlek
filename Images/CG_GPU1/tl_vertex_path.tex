@@ -1,0 +1,28 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\usepackage[e]{esvect}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu io, minimum width=37mm, minimum height=20mm] (input) at (0,3) {Входная вершина\\$P,\ \vv n,\ (u,v)$};
+	\node[gpu fixed, minimum width=38mm, minimum height=20mm] (model) at (5,3) {Модельное и видовое\\преобразования\\$P^V=\mathbf M^V\mathbf M^M P$};
+	\node[gpu fixed, minimum width=35mm, minimum height=20mm] (light) at (10,3) {Освещение\\$\vv n^V$, источники,\\материал};
+	\node[gpu fixed, minimum width=35mm, minimum height=20mm] (projection) at (15,3) {Проекция\\$P^C=\mathbf P P^V$};
+	\node[gpu io, minimum width=32mm, minimum height=20mm] (output) at (20,3) {Обработанная\\вершина\\положение и цвет};
+	
+	\draw[gpu arrow] (input) -- (model);
+	\draw[gpu arrow] (model) -- (light);
+	\draw[gpu arrow] (light) -- (projection);
+	\draw[gpu arrow] (projection) -- (output);
+	
+	\node[gpu memory, minimum width=40mm] (matrices) at (5,0.3) {Матрицы модели, вида\\и проекции};
+	\node[gpu memory, minimum width=40mm] (lights) at (10,0.3) {Параметры источников\\и материала};
+	\draw[gpu data] (matrices) -- (model);
+	\draw[gpu data] (matrices.east) -- (projection.south west);
+	\draw[gpu data] (lights) -- (light);
+	\node[gpu label] at (10,-1) {Одинаковая последовательность операций применяется ко всем вершинам};
+\end{tikzpicture}
+\end{document}

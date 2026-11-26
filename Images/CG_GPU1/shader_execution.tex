@@ -1,0 +1,22 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu control, minimum width=65mm, minimum height=20mm] (program) at (6,6.5) {Одна шейдерная программа\\входы $\rightarrow$ временные регистры $\rightarrow$ результат};
+	\foreach \i/\x in {0/0.8,1/6,2/11.2}{
+		\node[gpu io, minimum width=34mm] (in\i) at (\x,4.25) {Входные данные \i\\вершина / фрагмент};
+		\node[gpu shader, minimum width=34mm, minimum height=15mm] (exec\i) at (\x,2.35) {Независимый\\экземпляр программы};
+		\node[gpu io, minimum width=34mm] (out\i) at (\x,0.35) {Выходные данные \i};
+		\draw[gpu arrow] (in\i) -- (exec\i);
+		\draw[gpu arrow] (exec\i) -- (out\i);
+		\draw[gpu arrow] (program.south) -- (in\i.north);
+	}
+	\node[gpu memory, minimum width=34mm] (constants) at (15.5,4.25) {Константы\\и текстуры};
+	\draw[gpu data] (constants) -- (exec2.east);
+	\node[gpu label] at (6,-0.85) {Программа общая, данные и регистровое состояние у каждого экземпляра свои};
+\end{tikzpicture}
+\end{document}

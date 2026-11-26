@@ -1,0 +1,424 @@
+\documentclass[10pt]{beamer}
+
+\input{include/preambule.tex}
+\input{include/lecture_list.tex}
+\graphicspath{{Images/}{Images/CG_GPU/}{Images/CG_GPU1/}}
+
+\NewDocumentCommand{\lecdni}{}{\toDni{\lecturegnumber}}
+\title{Лекция \lecdni \\ \lecturename}
+\subtitle{Компьютерная графика} 
+
+\newsavebox{\imgbox}
+
+\usepackage{tabularx}
+
+
+
+\begin{document}
+
+\input{include/template.tex}
+
+
+\everymath{\displaystyle}
+
+\QRFRAME
+
+\frame{\maketitle}
+
+
+
+\section[Основы]{Как устроена видеокарта}
+\frame{\tableofcontents\sectionpage}
+
+
+\begin{frame}\frametitle{Задача видеокарты}\framesubtitle{Поток команд и данных}
+	{
+		\centering
+		\includegraphics[width=\textwidth,keepaspectratio]{cpu_gpu_flow.pdf}
+	}	
+	\begin{itemize}
+		\item Входные данные: команды, геометрия, текстуры и параметры сцены.
+		\item Результат: изображение в кадровом буфере.
+		\item Распределение работы между центральным и графическим процессорами.
+		\item Почему для графики нужен отдельный процессор: массовый параллелизм и потоковая обработка данных.
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}\frametitle{Эталонный графический конвейер}
+	{
+		\centering
+		\includegraphics[width=\textwidth,keepaspectratio]{fixed_pipeline.pdf}
+	}	
+	\begin{itemize}
+		\item Вершинные преобразования и освещение.
+		\item Отсечение, проецирование и подготовка примитивов.
+		\item Растеризация и интерполяция атрибутов.
+		\item Текстурирование, проверки глубины и смешивание.
+		\item До аппаратного T\&L обработка вершин выполнялась на CPU,
+		а растеризация --- на видеокарте.
+	\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}\frametitle{Видеокарта как вычислительная система}\framesubtitle{На примере ASUS GeForce RTX 5080 Astral (16 GB)}
+	\centering
+	
+	\sbox{\imgbox}
+	{
+		\begin{tikzpicture}[thick]
+			\draw node (img) [above right, inner sep=0pt,outer sep=0pt]
+			{\includegraphics[width=8cm]{front.jpg}};
+			
+			%\draw[cyan, very thin,step={(0.5,0.5)}] (img.south west) grid (img.north east);
+			%\draw[blue, thick] (img.south west) grid (img.north east);
+			
+			%гпу NVIDIA GB203 GPU 
+			\draw [red] (3,1.55) rectangle +(1.1,1.4);
+			
+			%память 
+			\draw[blue] (3.1,1.05) rectangle +(0.85,0.45);
+			\draw[blue] (4.16,1.47) rectangle +(0.5,1.55);
+			\draw[blue] (3.12,3.00) rectangle +(0.85,0.5);
+			
+			
+			%питание процессора
+			\draw[ForestGreen] (0.85,0.9) rectangle +(1.3,3.3);
+			\draw[ForestGreen] (5,1) rectangle +(1.2,1);
+			\draw[ForestGreen] (5,2.3) rectangle +(1.2,1);
+			
+			
+			%питание VRAM
+			\draw[yellow] (5,0.73) rectangle +(1.2,0.23);
+			\draw[yellow] (5,2.03) rectangle +(1.2,0.23);
+			\draw[yellow] (5,3.35) rectangle +(1.2,0.23);
+			
+			
+			%слот PCI-E
+			\draw [orange] (1.74,0.05) rectangle +(3,0.6);
+			
+			%разем питания
+			\draw [magenta] (6.74,3.6) rectangle +(0.75,0.6);
+			
+			%разем монитора
+			\draw [cyan] (0.03,0.03) rectangle +(0.75,3.1);
+			
+		\end{tikzpicture}
+	}
+	
+	\usebox{\imgbox}\hspace{3ex}
+	\includegraphics[ angle=90, height=\ht\imgbox]{dimensions.jpg}
+	
+	
+	\pause
+	
+	
+	\begin{enumerate}
+		\item \textcolor{red}{Графический процессор NVIDIA GB203}
+		\item \textcolor{blue}{Чипы памяти Samsung}
+		\item \textcolor{green}{20 VRM для питания GPU}
+		\item \textcolor{yellow}{3 VRM для питания VRAM}
+		\item \textcolor{orange}{Порт PCI Express x16}{}
+		\item \textcolor{magenta}{Порт питания  12V-2x6}
+		\item \textcolor{cyan}{Разъёмы под монитор HDMI, DisplayPort}
+	\end{enumerate}
+	
+\end{frame}
+
+\begin{frame}\frametitle{Что ограничивает производительность}
+	\begin{itemize}
+		\item Количество вычислений на вершину и на пиксель.
+		\item Пропускная способность памяти и задержка обращения к данным.
+		\item Параллелизм внутри сцены и баланс загрузки стадий конвейера.
+		\item Энергопотребление, частота и площадь кристалла.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Что ограничивает производительность}\framesubtitle{Память, вычисления и энергия}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{performance_limits.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Основная линия эволюции GPU}\framesubtitle{От фиксированных стадий к гетерогенной архитектуре}
+	\hfill\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{evolution_timeline.pdf}\hfill\null
+	
+	\begin{enumerate}
+		\item Перенос стадий конвейера с CPU на специализированные блоки.
+		\item Замена фиксированных операций программируемыми шейдерами.
+		\item Объединение разных типов шейдерных процессоров.
+		\item Добавление специализированных блоков внутри универсального GPU.
+	\end{enumerate}
+\end{frame}
+
+
+\section[GeForce 256]{GeForce 256: аппаратный T\&L}
+\frame{\tableofcontents\sectionpage}
+
+
+
+\begin{frame}\frametitle{До GeForce 256}\framesubtitle{Граница между CPU и 3D-ускорителем}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{pre_geforce256.pdf}
+	
+	\begin{itemize}
+		\item Преобразование вершин и расчёт освещения на CPU.
+		\item Растеризация, текстурирование и запись пикселей на 3D-ускорителе.
+		\item Рост числа полигонов и сложности освещения как узкое место.
+		\item Передача уже преобразованной геометрии в видеокарту.
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}\frametitle{GeForce 256}\framesubtitle{1999: Transform and Lighting на графическом процессоре}
+	
+	\begin{itemize}
+		\item Какие задачи решают преобразование и освещение вершин.
+		\item Почему эти операции удобно выполнять аппаратно: одинаковая обработка большого числа вершин.
+		\item Перенос T\&L в GPU и разгрузка CPU.
+		\item Название <<GPU>> как обозначение процессора, выполняющего весь основной графический конвейер.
+	\end{itemize}
+
+\end{frame}
+
+\begin{frame}\frametitle{GeForce 256}\framesubtitle{Принципиальная схема архитектуры}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{geforce256.pdf}
+\end{frame}
+
+
+\begin{frame}\frametitle{Реализация аппаратного T\&L}\framesubtitle{Путь одной вершины}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{tl_vertex_path.pdf}
+	\begin{itemize}
+		\item Входные атрибуты вершины: координаты, нормаль, текстурные координаты.
+		\item Умножение векторов на матрицы модели, вида и проекции.
+		\item Фиксированные модели освещения и набор параметров источников света.
+		\item Поток вершин через специализированные функциональные блоки.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Пиксельные конвейеры и параллелизм}
+	\begin{itemize}
+		\item Независимая обработка разных треугольников и пикселей.
+		\item Несколько конвейеров растеризации и текстурирования.
+		\item Текстурные блоки, фильтрация и блоки итоговых операций над пикселями.
+		\item Почему увеличение числа конвейеров не всегда пропорционально увеличивает скорость.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Видеопамять GeForce 256}\framesubtitle{Пропускная способность}
+	
+	В видеопамяти хранятся: текстуры, Z-буфер и кадровый буфер.\Strut
+	
+	
+	\hfill\includegraphics[]{memory_bandwidth.pdf}\Strut\hfill\null
+	
+	
+	\begin{block}{Пропускная способность памяти}
+		\hfill$B = \dfrac{W\mathstrut}{8}fn$,\hfill\null\\		
+		где $W$ --- ширина шины, $f$ --- частота памяти, $n$ --- кол-по передач за такт.
+	\end{block}
+	
+	\medskip
+	
+	\includegraphics[page=2]{memory_bandwidth.pdf}
+	\includegraphics[page=3]{memory_bandwidth.pdf}
+	
+\end{frame}
+
+\begin{frame}\frametitle{Значение и ограничения GeForce 256}
+	\begin{itemize}
+		\item Весь основной конвейер собран внутри одного графического процессора.
+		\item Аппаратное ускорение эффективно для заранее определённого набора операций.
+		\item Новый визуальный эффект требует поддержки в фиксированном конвейере.
+		\item Следующая задача: дать разработчику возможность программировать обработку вершин и пикселей.
+	\end{itemize}
+\end{frame}
+
+
+\section[Шейдеры]{Программируемые шейдеры}
+\frame{\tableofcontents\sectionpage}
+
+\begin{frame}\frametitle{Почему фиксированного конвейера стало недостаточно}
+	\begin{itemize}
+		\item Разнообразие материалов, источников света и текстурных эффектов.
+		\item Комбинации режимов вместо свободно задаваемого алгоритма.
+		\item Растущее различие между требованиями игр и возможностями аппаратуры.
+		\item Идея: заменить фиксированную стадию небольшой программой.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{От фиксированных режимов к шейдерной программе}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{fixed_function_effects.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{GeForce 3}\framesubtitle{2001: программируемые вершинные и пиксельные шейдеры}
+	\hfill\includegraphics[width=0.6\framewidth]{geforce.png}\hfill\null
+	
+	\begin{itemize}
+		\item Вершинный шейдер вместо фиксированного T\&L.
+		\item Пиксельный шейдер для вычисления цвета фрагмента.
+		\item Общая структура конвейера сохраняется, меняется реализация отдельных стадий.
+		\item Ограничения ранних шейдеров: длина программы, регистры, набор инструкций и ветвления.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Как выполняется шейдер}
+	\begin{itemize}
+		\item Одна программа и множество независимых вершин или фрагментов.
+		\item Входные и выходные регистры, временные значения и константы.
+		\item Арифметические инструкции и обращения к текстурам.
+		\item Интерполированные атрибуты как входные данные пиксельного шейдера.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Как выполняется шейдер}\framesubtitle{Одна программа, множество экземпляров}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{shader_execution.pdf}
+\end{frame}
+\begin{frame}\frametitle{Radeon 9700 и DirectX 9}\framesubtitle{2002: более гибкая модель шейдеров}
+	
+	\hfill\includegraphics[height=0.4\textheight]{nfs.jpg} 
+	\includegraphics[height=0.4\textheight]{kotor.png}\hfill\null
+	
+	\begin{itemize}
+		\item Более длинные программы и расширенный набор операций.
+		\item Вычисления с повышенной точностью и поддержка чисел с плавающей точкой.
+		\item Развитие языков высокого уровня для написания шейдеров.
+		\item Переход от набора аппаратных эффектов к универсальной вычислительной модели.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Развитие шейдерной модели}\framesubtitle{От фиксированного конвейера к Shader Model 2.0}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{shader_models.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Раздельные шейдерные процессоры}
+	\begin{itemize}
+		\item Вершинные и пиксельные программы требуют разных аппаратных ресурсов.
+		\item Отдельные процессоры для разных стадий конвейера.
+		\item Соотношение вершинной и пиксельной нагрузки зависит от сцены.
+		\item Простой части процессоров при перегрузке другой части.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Раздельная шейдерная архитектура}\framesubtitle{Принципиальная схема}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{programmable_shaders.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Новые ограничения программируемого конвейера}
+	\begin{itemize}
+		\item Рост времени выполнения шейдеров и количества обращений к текстурам.
+		\item Необходимость скрывать задержки памяти переключением между задачами.
+		\item Дисбаланс загрузки раздельных вершинных и пиксельных блоков.
+		\item Следующая задача: единый массив процессоров для разных типов работы.
+	\end{itemize}
+\end{frame}
+
+
+\section[Унификация]{Унифицированная шейдерная архитектура}
+\frame{\tableofcontents\sectionpage}
+
+\begin{frame}\frametitle{GeForce 8800 GTX}\framesubtitle{2006, Tesla: переход к единым шейдерным процессорам}
+	\begin{itemize}
+		\item Один тип вычислительных блоков для вершинных, геометрических и пиксельных шейдеров.
+		\item Динамическое распределение вычислительных ресурсов между стадиями.
+		\item Скалярные потоки вместо отдельной обработки компонентов вектора.
+		\item DirectX~10 и новая модель программирования конвейера.
+	\end{itemize}
+	
+	\hfill%
+	\includegraphics[height=0.35\textwidth]{52-die-shot-large.jpg}
+	\includegraphics[height=0.35\textwidth]{52-block-diagram-large.jpg}%
+	\hfill{}
+	
+	
+
+	
+\end{frame}
+
+
+\begin{frame}\frametitle{}
+	
+	
+\end{frame}
+
+\begin{frame}\frametitle{Tesla}\framesubtitle{Унифицированный шейдерный массив}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{tesla_unified.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Как унификация решает проблему баланса}\framesubtitle{Разная нагрузка, общие ресурсы}
+	\hfill%
+	\includegraphics[,height=0.5\textheight]{workload_balance.pdf}%
+	\hfill{}
+	
+	\begin{itemize}
+		\item Планировщик назначает свободным процессорам готовую работу.
+		\item Вершины, примитивы и фрагменты становятся разными типами потоков.
+		\item Общие ресурсы используются в зависимости от текущей сцены.
+		\item Новая задача: эффективно управлять тысячами одновременно выполняемых потоков.
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}\frametitle{SIMT и группы потоков}\framesubtitle{Принцип массового параллелизма NVIDIA}
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{simt_warps.pdf}
+	
+	\begin{itemize}
+		\item Множество потоков выполняют одну программу над разными данными.
+		\item Warp как группа потоков, выполняющих общую инструкцию.
+		\item Маскирование при расхождении путей выполнения.
+		\item Переключение между группами потоков для скрытия задержек.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{CUDA и вычисления общего назначения}
+	\begin{itemize}
+		\item Шейдерный массив можно использовать не только для этапов графического конвейера.
+		\item Ядро, сетка потоков и иерархия блоков.
+		\item Перенос на GPU задач с большим числом независимых вычислений.
+		\item Почему последовательные алгоритмы и мелкие задачи не всегда выгодны для GPU.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{CUDA и вычисления общего назначения}\framesubtitle{2010: графика и вычисления на одном массиве}
+	\hfill
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{graphics_compute.pdf}%
+	\hfill{}
+	
+	\begin{itemize}
+		\item Более развитая иерархия кэшей и общая память внутри вычислительного блока.
+		\item Улучшение планирования независимых работ.
+		\item Поддержка более сложных вычислительных приложений и контроля ошибок памяти.
+		\item Рост числа параллельных задач усиливает требования к памяти и синхронизации.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}\frametitle{Fermi и 400 серия GeForce}\framesubtitle{Организация Streaming Multiprocessor}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{fermi_sm.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{AMD GCN}\framesubtitle{2012: Compute Unit и wavefront}
+	\begin{itemize}
+		\item Организация вычислительных блоков и групп потоков в архитектуре AMD.
+		\item Сопоставление понятий Compute Unit, wavefront и SM, warp.
+		\item Графические и вычислительные очереди на одном GPU.
+		\item Общий принцип: аппаратная поддержка множества независимых потоков.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{AMD GCN}\framesubtitle{Организация Compute Unit}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{gcn_cu.pdf}
+\end{frame}
+
+\end{document}

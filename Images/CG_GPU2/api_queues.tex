@@ -1,0 +1,27 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\foreach \i/\y in {0/6,1/4.7,2/3.4}{
+		\node[gpu control, minimum width=29mm] (thread\i) at (0,\y) {Поток CPU \i};
+		\node[gpu io, minimum width=38mm] (cmd\i) at (4.5,\y) {Командный буфер \i};
+		\draw[gpu arrow] (thread\i) -- (cmd\i);
+	}
+	\node[gpu control, minimum width=39mm, minimum height=15mm] (graphics) at (10,6) {Графическая очередь};
+	\node[gpu shader, minimum width=39mm, minimum height=15mm] (compute) at (10,4.1) {Вычислительная очередь};
+	\node[gpu memory, minimum width=39mm, minimum height=15mm] (copy) at (10,2.2) {Очередь копирования};
+	\node[gpu shader, minimum width=34mm, minimum height=46mm] (gpu) at (15,4.1) {GPU};
+	\draw[gpu arrow] (cmd0) -- (graphics);
+	\draw[gpu arrow] (cmd1) -- (compute);
+	\draw[gpu arrow] (cmd2) -- (copy);
+	\draw[gpu arrow] (graphics) -- (gpu);
+	\draw[gpu arrow] (compute) -- (gpu);
+	\draw[gpu arrow] (copy) -- (gpu);
+	\draw[red, thick, dashed] (7.2,1.2) -- (7.2,6.8) node[above]{barrier / fence};
+	\node[gpu label] at (7.5,0.25) {Приложение явно управляет ресурсами, зависимостями и синхронизацией очередей};
+\end{tikzpicture}
+\end{document}

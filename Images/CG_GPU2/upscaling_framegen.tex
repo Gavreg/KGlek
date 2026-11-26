@@ -1,0 +1,30 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[font=\bfseries] at (4,7) {Масштабирование};
+	\node[gpu fixed, minimum width=34mm] (low) at (0,5.6) {Кадр $F_1$\\низкое разрешение};
+	\node[gpu memory, minimum width=34mm] (history) at (4.5,5.6) {История и\\векторы движения};
+	\node[gpu special, minimum width=34mm] (reconstruct) at (9,5.6) {Реконструкция};
+	\node[gpu io, minimum width=30mm] (high) at (13.5,5.6) {Выходной $F_1$};
+	\draw[gpu arrow] (low) -- (reconstruct);
+	\draw[gpu arrow] (history) -- (reconstruct);
+	\draw[gpu arrow] (reconstruct) -- (high);
+	
+	\node[font=\bfseries] at (4,3.6) {Генерация промежуточного кадра};
+	\node[gpu fixed, minimum width=28mm] (f0) at (0,2) {Рендер $F_0$};
+	\node[gpu special, minimum width=36mm] (generated) at (6.5,2) {Сгенерированный\\$F_{0.5}$};
+	\node[gpu fixed, minimum width=28mm] (f1) at (13,2) {Рендер $F_1$};
+	\draw[gpu arrow] (f0) -- (generated);
+	\draw[gpu arrow] (f1) -- (generated);
+	\draw[-Latex, thick] (0,0.7) -- (13.5,0.7) node[below left]{время вывода};
+	\foreach \x/\name in {0/$F_0$,6.5/$F_{0.5}$,13/$F_1$}{
+		\fill (\x,0.7) circle(2pt) node[above]{\name};
+	}
+	\node[red] at (6.5,-0.25) {Частота вывода растёт, но новый ввод пользователя по-прежнему ждёт следующего рендерированного кадра};
+\end{tikzpicture}
+\end{document}

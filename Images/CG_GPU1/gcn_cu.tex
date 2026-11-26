@@ -1,0 +1,42 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu control, minimum width=70mm] (scheduler) at (4.5,8.2) {Планировщик и управление ветвлениями};
+	\node[gpu special, minimum width=30mm] (scalar) at (10.7,8.2) {Скалярный блок\\и скалярные регистры};
+	
+	\foreach \i/\y in {0/6.65,1/5.35,2/4.05,3/2.75}{
+		\node[gpu shader, minimum width=76mm, minimum height=10mm] (simd\i) at (4.5,\y) {SIMD16 \i\ --- векторные регистры и арифметические блоки};
+	}
+	\node[gpu memory, minimum width=76mm] (lds) at (4.5,1.25) {Local Data Share (LDS)};
+	\node[gpu memory, minimum width=76mm] (l1) at (4.5,-0.05) {Кэш данных L1 и текстурный кэш};
+	\node[gpu special, minimum width=30mm, minimum height=22mm] (texture) at (10.7,2.1) {Текстурные\\блоки\\и адресация};
+	\node[gpu memory, minimum width=85mm] (l2) at (6.2,-1.65) {Кэш L2 и контроллеры памяти};
+	
+	\coordinate (dispatchtop) at (0.2,8.2);
+	\coordinate (dispatchbottom) at (0.2,2.75);
+	
+	\begin{scope}[on background layer]
+		\node[gpu border, fit=(scheduler)(scalar)(simd0)(simd3)(lds)(l1)(texture)(dispatchtop)(dispatchbottom), label={[gpu label]above left:Compute Unit (CU)}] (cu) {};
+	\end{scope}
+	
+	\draw[thick] (scheduler.west) -- (dispatchtop) -- (dispatchbottom);
+	\foreach \i in {0,1,2,3}{
+		\draw[gpu arrow] (dispatchbottom |- simd\i.west) -- (simd\i.west);
+	}
+	\draw[gpu data] (scalar) -- (scheduler);
+	\draw[gpu data] (simd3) -- (lds);
+	\draw[gpu data] (lds) -- (l1);
+	\draw[gpu data] (texture) -- (l1);
+	\draw[gpu data] (l1) -- (l2);
+	
+	\node[gpu label, text width=66mm] at (6.2,-2.9) {Wavefront из 64 потоков выполняется\\на SIMD16 за четыре такта};
+\end{tikzpicture}
+\end{document}

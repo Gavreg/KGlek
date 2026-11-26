@@ -1,0 +1,23 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu control, minimum width=38mm, minimum height=22mm] (cpu) at (0,4) {CPU};
+	\node[gpu memory, minimum width=38mm, minimum height=22mm] (ram) at (0,0.8) {Оперативная память};
+	\node[gpu shader, minimum width=42mm, minimum height=26mm] (gpu) at (10,4) {GPU};
+	\node[gpu memory, minimum width=42mm, minimum height=22mm] (vram) at (10,0.8) {VRAM};
+	\node[gpu io, minimum width=28mm] (pcie) at (5,4) {PCIe};
+	
+	\draw[gpu data] (cpu) -- (ram);
+	\draw[gpu data] (cpu) -- node[above]{команды} (pcie);
+	\draw[gpu data] (pcie) -- (gpu);
+	\draw[gpu data] (gpu) -- (vram);
+	\draw[gpu arrow, blue] (ram.east) .. controls +(3,0) and +(-3,0) .. node[above]{копирование ресурсов} (vram.west);
+	\draw[gpu arrow, red] (cpu.south east) .. controls +(2,-0.5) and +(-2,2) .. node[below right, align=left]{Resizable BAR:\\доступ CPU к VRAM} (vram.north west);
+	\node[gpu label] at (5,-1.1) {Пересылка требует времени и пропускной способности; по возможности данные оставляют на GPU};
+\end{tikzpicture}
+\end{document}

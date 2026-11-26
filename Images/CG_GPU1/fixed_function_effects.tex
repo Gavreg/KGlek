@@ -1,0 +1,23 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu fixed, minimum width=55mm, minimum height=45mm] (fixed) at (0,3) {};
+	\node[font=\bfseries] at (0,4.85) {Фиксированный конвейер};
+	\node[draw, fill=white, minimum width=40mm] at (0,3.85) {Режим освещения: вкл. / выкл.};
+	\node[draw, fill=white, minimum width=40mm] at (0,2.85) {Число источников: фиксированный набор};
+	\node[draw, fill=white, minimum width=40mm] at (0,1.85) {Комбинирование текстур: переключатели};
+	
+	\node[gpu shader, minimum width=65mm, minimum height=45mm] (shader) at (9,3) {};
+	\node[font=\bfseries] at (9,4.85) {Программируемый шейдер};
+	\node[align=left, font=\ttfamily\small] at (9,3.15) {L = normalize(light - P);\\N = normalize(normal);\\color = material * max(dot(N,L),0);\\color += texture(detail, uv);};
+	\node[gpu label] at (9,1.35) {Алгоритм задаёт разработчик};
+	
+	\draw[gpu arrow] (fixed.east) -- node[above]{замена стадии} node[below]{программой} (shader.west);
+	\node[gpu label] at (4.5,-0.1) {Новый эффект больше не обязан быть заранее предусмотрен производителем GPU};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,27 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[font=\bfseries] at (0,6) {Последовательно};
+	\draw[-Latex, thick] (1,4.6) -- (16,4.6) node[below left]{время};
+	\draw[fill=orange!20, draw, thick] (1,5) rectangle ++(6,0.9) node[midway]{Графика};
+	\draw[fill=cyan!20, draw, thick] (7,5) rectangle ++(4,0.9) node[midway]{Вычисления};
+	\draw[fill=violet!15, draw, thick] (11,5) rectangle ++(4,0.9) node[midway]{Постобработка};
+	
+	\node[font=\bfseries] at (0,3) {С перекрытием};
+	\node[left] at (0.7,1.8) {Графика};
+	\node[left] at (0.7,0.6) {Вычисления};
+	\draw[-Latex, thick] (1,-0.2) -- (16,-0.2) node[below left]{время};
+	\draw[fill=orange!20, draw, thick] (1,1.35) rectangle ++(6,0.9) node[midway]{Геометрия и G-buffer};
+	\draw[fill=orange!20, draw, thick] (7,1.35) rectangle ++(5,0.9) node[midway]{Освещение};
+	\draw[fill=violet!15, draw, thick] (12,1.35) rectangle ++(3,0.9) node[midway]{Вывод};
+	\draw[fill=cyan!20, draw, thick] (7,0.15) rectangle ++(4,0.9) node[midway]{Независимая работа};
+	\draw[red, thick, dashed] (7,2.6) -- (7,-0.05) node[below, pos=0]{зависимость};
+	\draw[red, thick, dashed] (11,2.6) -- (11,-0.05);
+	\node[gpu label] at (8,-1.25) {Перекрытие возможно только между независимыми задачами; зависимости требуют синхронизации};
+\end{tikzpicture}
+\end{document}

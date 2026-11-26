@@ -1,0 +1,25 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu shader, minimum width=60mm, minimum height=55mm] (kepler) at (0,3.5) {};
+	\node[font=\bfseries] at (0,5.8) {Kepler SMX};
+	\node[gpu control, minimum width=45mm] at (0,4.9) {4 планировщика warp};
+	\node[draw, align=center, fill=cyan!30, minimum width=45mm, minimum height=16mm] at (0,3.45) {192 CUDA-ядра\\общий массив};
+	\node[gpu memory, minimum width=45mm] at (0,1.85) {Регистры и L1 / Shared};
+	
+	\node[gpu shader, minimum width=72mm, minimum height=60mm] (maxwell) at (9.5,3.75) {};
+	\node[font=\bfseries] at (9.5,6.25) {Maxwell SM};
+	\foreach \x/\y in {7.8/5.1,11.2/5.1,7.8/2.75,11.2/2.75}{
+		\node[gpu control, minimum width=27mm] at (\x,\y) {Планировщик};
+		\node[draw, align=center, fill=cyan!30, minimum width=27mm, minimum height=10mm] at (\x,{\y-0.9}) {32 CUDA-ядра};
+	}
+	\node[gpu memory, minimum width=61mm] at (9.5,0.75) {Общие регистры и L1 / Shared};
+	
+	\node[gpu label] at (4.8,-0.2) {Разбиение на управляемые секции упрощает распределение команд\\и повышает эффективность использования исполнительных блоков};
+\end{tikzpicture}
+\end{document}

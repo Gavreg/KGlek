@@ -1,0 +1,468 @@
+\documentclass[10pt]{beamer}
+
+\input{include/preambule.tex}
+\input{include/lecture_list.tex}
+\graphicspath{{Images/}{Images/CG_GPU/}{Images/CG_GPU2/}}
+
+\NewDocumentCommand{\lecdni}{}{\toDni{\lecturegnumber}}
+\title{Лекция \lecdni \\ \lecturename}
+\subtitle{Компьютерная графика} 
+
+\usepackage{tabularx}
+
+\begin{document}
+
+\input{include/template.tex}
+
+\everymath{\displaystyle}
+
+\QRFRAME
+
+\frame{\maketitle}
+
+\begin{frame}\frametitle{План лекции}
+	\tableofcontents
+\end{frame}
+
+
+\section[Масштабирование]{Память, параллелизм и энергоэффективность}
+\frame{\sectionpage}
+
+\begin{frame}\frametitle{Предел роста тактовой частоты}
+	\begin{itemize}
+		\item Почему дальнейшее повышение частоты стало энергетически невыгодным.
+		\item Рост производительности за счёт увеличения числа параллельных блоков.
+		\item Зависимость результата от загрузки всего кристалла, а не только от пикового числа операций.
+		\item Энергоэффективность как самостоятельная цель архитектуры.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Предел роста тактовой частоты}\framesubtitle{Энергетический предел}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{power_wall.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Kepler и Maxwell}\framesubtitle{2012--2015: эффективность и управление ресурсами}
+	\begin{itemize}
+		\item Увеличение числа исполнительных блоков при умеренном росте энергопотребления.
+		\item Развитие планировщиков и распределения работы внутри вычислительного блока.
+		\item Более эффективное использование кэшей и локальных ресурсов.
+		\item Почему одинаковое число ядер не означает одинаковую производительность разных архитектур.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Kepler и Maxwell}\framesubtitle{Организация вычислительного блока}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{kepler_maxwell.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Иерархия памяти GPU}
+	\begin{itemize}
+		\item Регистры и локальные данные потока.
+		\item Разделяемая память, кэши и данные группы потоков.
+		\item Глобальная видеопамять и текстурные обращения.
+		\item Пространственная локальность, объединение обращений и коэффициент повторного использования данных.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Иерархия памяти GPU}\framesubtitle{Ёмкость, задержка и область доступа}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{memory_hierarchy.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Скрытие задержек памяти}
+	\begin{itemize}
+		\item Вычисления и обращения к памяти имеют разную длительность.
+		\item Переключение на готовую группу потоков во время ожидания данных.
+		\item Почему GPU требуется много одновременно выполняемых потоков.
+		\item Ограничение параллелизма числом регистров и объёмом разделяемой памяти.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Скрытие задержек памяти}\framesubtitle{Переключение между warp}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{latency_hiding.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{GDDR и HBM}\framesubtitle{Два способа увеличить пропускную способность}
+	\begin{itemize}
+		\item GDDR: повышение скорости передачи по внешней шине памяти.
+		\item HBM: широкая шина и размещение стеков памяти рядом с процессором.
+		\item Ёмкость, пропускная способность, энергопотребление и стоимость как связанные параметры.
+		\item Кэширование и сжатие данных как способ уменьшить обращения к внешней памяти.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{GDDR и HBM}\framesubtitle{Организация памяти рядом с GPU}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{gddr_hbm.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Перекрытие графики и вычислений}
+	\begin{itemize}
+		\item Независимые задачи могут выполняться одновременно на разных частях GPU.
+		\item Асинхронные вычислительные очереди и синхронизация доступа к ресурсам.
+		\item Перенос части постобработки и подготовки сцены в вычислительные шейдеры.
+		\item Зависимости данных как ограничение параллельного выполнения.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Перекрытие графики и вычислений}\framesubtitle{Зависимости и синхронизация}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{async_overlap.pdf}
+\end{frame}
+
+
+\section[Специализация]{Трассировка лучей и тензорные вычисления}
+\frame{\sectionpage}
+
+\begin{frame}\frametitle{Зачем снова нужны специализированные блоки}
+	\begin{itemize}
+		\item Унифицированные ядра хорошо выполняют широкий класс параллельных программ.
+		\item Некоторые операции требуют слишком много универсальных вычислений и обращений к памяти.
+		\item Трассировка лучей и операции над матрицами как новые массовые задачи.
+		\item Специализация отдельных операций без возврата к полностью фиксированному конвейеру.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Turing}\framesubtitle{2018: CUDA-, RT- и Tensor-ядра в одном GPU}
+	\begin{itemize}
+		\item Универсальные шейдерные ядра продолжают выполнять основной конвейер.
+		\item RT-ядра ускоряют отдельные операции трассировки лучей.
+		\item Tensor-ядра выполняют компактные матричные операции.
+		\item Гетерогенная архитектура: разные типы работы направляются разным блокам.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Turing SM}\framesubtitle{Универсальные и специализированные блоки}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{turing_sm.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Аппаратная трассировка лучей}
+	\begin{itemize}
+		\item Построение иерархии ограничивающих объёмов (BVH) над геометрией сцены.
+		\item Обход BVH и проверка пересечения луча с треугольниками.
+		\item Какие операции выполняет RT-ядро, а какие остаются в шейдерах.
+		\item Почему трассировка лучей требует не только вычислений, но и интенсивного доступа к данным.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Аппаратная трассировка лучей}\framesubtitle{BVH, RT-ядро и шейдер попадания}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{bvh_raytracing.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Tensor-ядра и нейросетевая обработка изображения}
+	\begin{itemize}
+		\item Пакетное выполнение операций умножения матриц.
+		\item Применение нейронных сетей к реконструкции и улучшению изображения.
+		\item DLSS: получение кадра высокого разрешения по данным кадров меньшего разрешения.
+		\item Почему результат зависит от дополнительных данных: движения, глубины и предыдущих кадров.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Нейросетевая реконструкция кадра}\framesubtitle{Входные данные DLSS}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{dlss_pipeline.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Ampere и RDNA 2}\framesubtitle{2020: развитие гетерогенных архитектур}
+	\begin{itemize}
+		\item Повышение производительности универсальных и специализированных вычислений.
+		\item Развитие иерархии кэшей и снижение нагрузки на внешнюю память.
+		\item Аппаратные блоки трассировки в архитектурах NVIDIA и AMD.
+		\item Сравнение подходов по организации работы, а не только по числу ядер.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{RDNA 2}\framesubtitle{Workgroup Processor и аппаратная трассировка}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{rdna2_wgp.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Гибридный конвейер современного кадра}
+	\begin{enumerate}
+		\item Растеризация основной геометрии и выполнение материалов.
+		\item Трассировка отдельных эффектов: отражений, теней или глобального освещения.
+		\item Шумоподавление результата трассировки.
+		\item Временное накопление, масштабирование и итоговая постобработка.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}\frametitle{Гибридный конвейер современного кадра}\framesubtitle{Растеризация, RT и нейросетевая обработка}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{hybrid_pipeline.pdf}
+\end{frame}
+
+
+\section[Современные GPU]{Современная видеокарта}
+\frame{\sectionpage}
+
+\begin{frame}\frametitle{Общая организация современного GPU}
+	\begin{itemize}
+		\item Командный процессор и распределение работы.
+		\item Массивы универсальных вычислительных блоков.
+		\item Геометрические, растровые, RT- и AI-блоки.
+		\item Общие кэши, контроллеры памяти, медиаблоки и контроллер дисплея.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Современный GPU}\framesubtitle{Обобщённая принципиальная схема}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{modern_gpu.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Современный графический API}\framesubtitle{DirectX 12 и Vulkan}
+	\begin{itemize}
+		\item Командные буферы и очереди вместо скрытого управления всеми операциями драйвером.
+		\item Явное управление ресурсами, синхронизацией и состояниями конвейера.
+		\item Параллельная подготовка команд на CPU и асинхронная работа GPU.
+		\item Цена гибкости: большая ответственность приложения за корректность и производительность.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Современный графический API}\framesubtitle{Командные буферы, очереди и синхронизация}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{api_queues.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Mesh shaders}\framesubtitle{Программируемая подготовка геометрии}
+	\begin{itemize}
+		\item Ограничения традиционного последовательного ввода примитивов.
+		\item Meshlet как небольшая группа связанной геометрии.
+		\item Вычислительная модель обработки и отбора групп треугольников.
+		\item Применение для LOD, отсечения мелких деталей и обработки сложных сцен.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Mesh shaders}\framesubtitle{Традиционный и meshlet-путь}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{mesh_shaders.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Снижение объёма лишней работы}
+	\begin{itemize}
+		\item Раннее отсечение невидимой геометрии и фрагментов.
+		\item Переменная частота шейдинга для разных областей изображения.
+		\item Текстурная потоковая загрузка и работа только с нужными данными.
+		\item Общий принцип: экономить вычисления и память там, где это не меняет воспринимаемый результат.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Снижение объёма лишней работы}\framesubtitle{Отсечение, VRS и потоковые текстуры}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{work_reduction.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Масштабирование и генерация кадров}
+	\begin{itemize}
+		\item Пространственное и временное масштабирование разрешения.
+		\item DLSS, FSR и XeSS как разные реализации общей задачи реконструкции.
+		\item Генерация промежуточных кадров и использование оценки движения.
+		\item Различие между скоростью рендеринга, частотой вывода и задержкой управления.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Масштабирование и генерация кадров}\framesubtitle{Реконструкция и временная последовательность}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{upscaling_framegen.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Обмен данными с системой}
+	\begin{itemize}
+		\item PCIe, локальная видеопамять и копирование ресурсов.
+		\item Resizable BAR и прямой доступ CPU к памяти видеокарты.
+		\item Почему пересылка данных может стоить дороже самих вычислений.
+		\item Унифицированная и дискретная память в разных классах устройств.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Обмен данными с системой}\framesubtitle{PCIe, Resizable BAR и локальная память}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{pcie_memory.pdf}
+\end{frame}
+
+\begin{frame}\frametitle{Кристалл, память и энергопотребление}
+	\begin{itemize}
+		\item Масштабирование монолитного GPU и модульные решения.
+		\item Увеличение кэшей и сжатие данных как альтернатива росту внешнего трафика.
+		\item Динамическое управление частотами и питанием отдельных блоков.
+		\item Производительность конкретной карты как результат совместной работы архитектуры, памяти и программного стека.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Кристалл, память и энергопотребление}\framesubtitle{Монолитная и модульная компоновка}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{chiplet_gpu.pdf}
+\end{frame}
+
+\begin{frame}{Путь NVIDIA}\framesubtitle{1999-2012}
+	
+	\fontsize{7pt}{8pt} \def\baselinestretch{1} \selectfont
+	
+	\xdef\HEADER{\textbf{Год} & \textbf{Арх-ра} & \textbf{Память (тип, объём, частота, шина)} & \textbf{Т-п (нм.)} & \textbf{Модели} & \textbf{Ключевые нововведения}}
+	
+	\begin{tabularx}{\textwidth}{
+			|
+			l
+			|
+			>{\raggedright\arraybackslash}p{1cm}
+			|
+			>{\raggedright\arraybackslash}p{2.5cm}
+			|
+			>{\raggedright\arraybackslash}p{0.5cm}
+			|
+			>{\raggedright\arraybackslash}p{1.5cm}
+			|
+			X
+			|
+		}
+		\hline
+		\HEADER  \\ \hline
+		1999    & Celsius (NV10)      & SDR/DDR, 32 МБ, 150–166 МГц (128 бит)           & 220                & GeForce 256 SDR/DDR                       & Появление аппаратного T\&L. Рождение первого GPU.                                                \\ \hline
+		2001    & Kelvin (NV20)       & DDR, до 128 МБ, 230–325 МГц (128 бит)          & 150                & GeForce 3 Ti 500, GeForce 4 Ti 4600       & Появление программируемых вершинных и пиксельных шейдеров (SM 1.1). Основа GPU NV2A первой Xbox. \\ \hline
+		2003    & Rankine (NV30/NV35) & DDR2, до 256 МБ, 500 МГц (128–256 бит)                & 130                & GeForce FX 5800 Ultra, FX 5900 XT         & Поддержка Shader Model 2.0a и DirectX 9.0.                                                       \\ \hline
+		2004    & Curie (NV40)        & GDDR3, до 512 МБ, 500–600 МГц (256 бит)      & 130/\allowbreak110 & GeForce 6800 GT/Ultra, GeForce 7800 GTX   & Поддержка Shader Model 3.0. Появление PureVideo. Основа чипа RSX в PlayStation 3.                \\ \hline
+		2006    & Tesla (G80)         & GDDR3, 640–768 МБ, 900–1080 МГц (256–320 бит)    & 90                 & GeForce 8800 GTX, 8800 GTS 640, 9800 GTX+ & Унификация шейдерных блоков в одном CU. Появление CUDA.                                          \\ \hline
+		2010    & Fermi (GF100/GF110) & GDDR5, 1.5–3 ГБ, 924–1002 МГц (384 бит)      & 40                 & GeForce GTX 480, GTX 580                  & Унифицированная кэш-иерархия L1/L2. Полноценная целочисленная арифметика.                        \\ \hline
+		2012    & Kepler (GK104)      & GDDR5, до 6 ГБ, 1500–1750 МГц (256–384 бит)      & 28                 & GeForce GTX 680, GTX 780 Ti               & Энергоэффективные блоки SMX. Улучшение HPC-вычислений.                                           \\ \hline
+	\end{tabularx}
+\end{frame}
+
+
+\begin{frame}{Путь NVIDIA}\framesubtitle{2014 -- н.\,в.}	
+	\fontsize{7pt}{8pt} \def\baselinestretch{1} \selectfont	
+	\begin{tabularx}{\textwidth}{
+			|
+			l
+			|
+			>{\raggedright\arraybackslash}p{1cm}
+			|
+			>{\raggedright\arraybackslash}p{2.5cm}
+			|
+			>{\raggedright\arraybackslash}p{0.5cm}
+			|
+			>{\raggedright\arraybackslash}p{1.5cm}
+			|
+			X
+			|
+		}
+		\hline
+		\HEADER\\ \hline
+		2014    & Maxwell (GM204)      & GDDR5, до 12 ГБ, 1750–2000 МГц (256–384 бит)      & 28         & GeForce GTX 970, GTX 980 Ti       & Кардинальный рост производительности на ватт. Основа GPU Tegra X1 в Nintendo Switch.                           \\ \hline
+		2016    & Pascal (GP104)       & GDDR5X, до 16 ГБ, 1250–1425 МГц (256–352 бит)    & 16  FinFET & GeForce GTX 1080 Ti, GTX 1060 6GB & Скачок чистой производительности. HBM2 и NVLink в серверных версиях.                                           \\ \hline
+		2017    & Volta (GV100)        & HBM2, 16 ГБ, 877 МГц (4096 бит)                  & 12  FFN    & Titan V, Tesla V100               & Появление Tensor Cores для матричных операций (ИИ).                                                            \\ \hline
+		2018    & Turing (TU104)       & GDDR6, 8 ГБ, 1750–2000 МГц (256–352 бит)           & 12         & GeForce RTX 2080 Ti, RTX 2060     & Появление RT Cores. Анонс DLSS.                                                                                \\ \hline
+		2020    & Ampere (GA102)       & GDDR6X, 10–24 ГБ, 1188–1313 МГц (320–384 бит)      & 8          & GeForce RTX 3080, RTX 3090        & Удвоенная пропускная способность FP32. Tensor Cores 3-го поколения. MIG. Основа чипа T239 в Nintendo Switch 2. \\ \hline
+		2022    & Ada Lovelace (AD102) & GDDR6X, 16–24 ГБ, 1313–1438 МГц (256–384 бит)      & 5          & GeForce RTX 4090, RTX 4080        & Tensor Cores 4-го поколения с FP8. RT Cores 3-го поколения. DLSS 3.                                            \\ \hline
+		2024    & Blackwell (GB202)    & GDDR7, 16–32 ГБ, 1750–1875 МГц (256–512 бит)       & 4          & GeForce RTX 5090, RTX 5080        & Переход на GDDR7. Поддержка FP4 для ИИ. Чиплеты в серверных решениях.                                          \\ \hline
+	\end{tabularx}
+\end{frame}
+
+
+\begin{frame}{Путь ATI/AMD}\framesubtitle{2000 -- 2005}
+	
+	\fontsize{7pt}{8pt} \def\baselinestretch{1} \selectfont	
+	\begin{tabularx}{\textwidth}{
+			|
+			l
+			|
+			>{\raggedright\arraybackslash}p{1cm}
+			|
+			>{\raggedright\arraybackslash}p{2.5cm}
+			|
+			>{\raggedright\arraybackslash}p{0.5cm}
+			|
+			>{\raggedright\arraybackslash}p{1.5cm}
+			|
+			X
+			|
+		}
+		\hline
+		\HEADER \\ \hline
+		2000    & R100 (Radeon 256)                    & DDR, 32–64 МБ, 183 МГц (128 бит)                                   & 180                                          & Radeon 256, Radeon 7200          & Аппаратный T\&L. HyperZ для экономии пропускной способности памяти.                \\ \hline
+		2001    & R200 (Radeon 8500)                   & DDR, 64–128 МБ, ~275 МГц (128 бит)                                 & 150                                          & Radeon 8500, Radeon 9100         & DirectX 8.1. Улучшенные программируемые шейдеры SmartShader. SmoothVision.         \\ \hline
+		2002    & R300 (Radeon 9700 Pro)               & DDR, 128 МБ, 310 МГц (256 бит)                                     & 150                                          & Radeon 9700 Pro, Radeon 9800 Pro & Прямая поддержка DirectX 9.0. 256-битная шина памяти.                              \\ \hline
+		2004    & R400/R420 (Radeon X800)              & GDDR3, 128–256 МБ, 500–700 МГц (256 бит)                           & 130                                          & Radeon X800 XT, X850 XT          & Shader Model 2.0b. Увеличение числа пиксельных конвейеров.                         \\ \hline
+		2005    & R520 (Radeon X1800)                  & GDDR3, 256–512 МБ, 500–750 МГц (256 бит)                           & 90                                           & Radeon X1800 XT, X1900 XT        & Shader Model 3.0 и DirectX 9.0c. Новая кольцевая шина памяти.                      \\ \hline
+		2005    & Xenos								   & GDDR3, 512 МБ, 700 МГц (128 бит) + 10 МБ eDRAM					  & 90, 65 										 & --- (только Xbox 360)			& Первая унифицированная шейдерная архитектура. Сверхбыстрые фреймбуфер и MSAA за счёт eDRAM.\\ \hline 
+	\end{tabularx}
+\end{frame}
+
+\begin{frame}{Путь ATI/AMD}\framesubtitle{2007 -- 2016}	
+	\fontsize{7pt}{8pt} \def\baselinestretch{1} \selectfont	
+	\begin{tabularx}{\textwidth}{
+			|
+			l
+			|
+			>{\raggedright\arraybackslash}p{1cm}
+			|
+			>{\raggedright\arraybackslash}p{2.5cm}
+			|
+			>{\raggedright\arraybackslash}p{0.5cm}
+			|
+			>{\raggedright\arraybackslash}p{1.5cm}
+			|
+			X
+			|
+		}
+		\hline
+		\HEADER \\  \hline
+		2007    & TeraScale 1 (R600/\allowbreak RV770) & GDDR3/GDDR4/\allowbreak GDDR5, 512 МБ–1 ГБ, 800–1000 МГц (256–512 бит) & 80/55\footnote{80 нм (R600) / 55 нм (RV770)} & Radeon HD 2900 XT, HD 4870       & Унифицированная шейдерная архитектура. DirectX 10. HD 4870 — первая карта с GDDR5. \\ \hline
+		2009    & TeraScale 2 (Cypress)    & GDDR5, 1–2 ГБ, 1200 МГц (256 бит) & 40         & Radeon HD 5870, HD 5850             & Первая тесселяция по стандарту DirectX 11. Основа Latte в Wii U.                      \\ \hline
+		2010    & TeraScale 3 (Cayman)     & GDDR5, 1–2 ГБ, 1250 МГц (256 бит) & 40         & Radeon HD 6970, HD 6950             & Переход с VLIW5 на VLIW4. Повышение эффективности в DirectX 11. \\ \hline
+		2012    & GCN 1st Gen (Tahiti)     & GDDR5, 3 ГБ, 1375 МГц (384 бит)   & 28         & Radeon HD 7970 GHz Edition, HD 7950 & Переход на RISC-подобную SIMD-архитектуру для GPGPU. Основа PS4 и Xbox One.            \\ \hline
+		2013    & GCN 2nd Gen (Hawaii)     & GDDR5, 4 ГБ, 1250 МГц (512 бит)   & 28         & Radeon R9 290X, R9 290              & Улучшение асинхронных вычислений и тесселяции.                  \\ \hline
+		2015    & GCN 3rd Gen (Tonga/Fiji) & HBM, 4 ГБ, 500 МГц (4096 бит); Tonga — GDDR5, 256 бит      & 28         & Radeon R9 Fury X, R9 285            & Первое применение HBM (Fiji). Сжатие данных без потерь (Tonga). \\ \hline
+		2016    & GCN 4th Gen (Polaris)    & GDDR5, 4–8 ГБ, 2000 МГц (256 бит) & 14  FinFET & Radeon RX 480, RX 580               & Рост энергоэффективности. Массовая поддержка современных API. Основа PS4 Pro и Xbox One X.   \\ \hline
+	\end{tabularx}
+\end{frame}
+
+\begin{frame}{Путь ATI/AMD}\framesubtitle{2017 -- н.\,в.}	
+	\fontsize{7pt}{8pt} \def\baselinestretch{1} \selectfont
+	\begin{tabularx}{\textwidth}{
+			|
+			l
+			|
+			>{\raggedright\arraybackslash}p{1cm}
+			|
+			>{\raggedright\arraybackslash}p{2.5cm}
+			|
+			>{\raggedright\arraybackslash}p{0.5cm}
+			|
+			>{\raggedright\arraybackslash}p{1.5cm}
+			|
+			X
+			|
+		}
+		\hline
+		\HEADER   \\ \hline
+		2017    & GCN 5th Gen (Vega)       & HBM2, 8–16 ГБ, 945 МГц (2048 бит)  & 14  FinFET & Radeon RX Vega 64, Vega 56          & Поддержка FP16 для ИИ. Внедрение HBM2.                          \\ \hline
+		2019    & Vega 20 (Radeon VII) & HBM2, 16 ГБ, 1000 МГц (4096 бит)  & 7                                                  & Radeon VII                     & 7-нм техпроцесс. 16 ГБ HBM2. Ускоренные FP64/FP16 вычисления.             \\ \hline
+		2019    & RDNA 1 (Navi 10)     & GDDR6, 8 ГБ, 1750 МГц (256 бит)  & 7                                                  & Radeon RX 5700 XT, RX 5600 XT  & Уменьшение wavefront с 64 до 32 потоков. Рост IPC и энергоэффективности.  \\ \hline
+		2020    & RDNA 2 (Navi 21)     & GDDR6, 16 ГБ, 2000 МГц (256 бит) & 7                                                  & Radeon RX 6800 XT, RX 6900 XT  & Появление Ray Accelerators. Infinity Cache. Основа PS5 (гибридно) и Xbox Series X/S. \\ \hline
+		2022    & RDNA 3 (Navi 31)     & GDDR6, 24 ГБ, 2500 МГц (256–320 бит) & 5, 6\footnote{\scriptsize 5 нм (GCD) + 6 нм (MCD)} & Radeon RX 7900 XTX, RX 7800 XT & Чиплетная компоновка GCD + MCD. Infinity Cache 2-го поколения.            \\ \hline
+		2025    & RDNA 4 (Navi 48)     & GDDR6, 16 ГБ, 2500 МГц (256 бит) & 4                                                  & Radeon RX 9070 XT, RX 9070     & Рост производительности в RT (2x). AI-акселераторы 2-го поколения. FSR 4. \\ \hline
+	\end{tabularx}
+\end{frame}
+\begin{frame}\frametitle{Итоги лекции}
+	\begin{itemize}
+		\item GeForce~256 перенесла T\&L в GPU и собрала основной конвейер на одном кристалле.
+		\item Программируемые шейдеры заменили фиксированный набор эффектов алгоритмами разработчика.
+		\item Унифицированные процессоры позволили динамически распределять работу и выполнять вычисления общего назначения.
+		\item Современный GPU сочетает массовый параллелизм, иерархию памяти и специализированные ускорители.
+		\item Главный критерий развития: не максимальное число операций, а эффективное выполнение реальной работы при ограничениях памяти и энергии.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Итоги лекции}\framesubtitle{Главная линия развития архитектуры GPU}
+	\centering
+	\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{evolution_summary.pdf}
+\end{frame}
+
+
+\begin{comment}
+\end{comment}
+
+\end{document}

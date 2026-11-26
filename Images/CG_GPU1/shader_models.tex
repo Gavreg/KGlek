@@ -1,0 +1,34 @@
+\documentclass[tikz]{standalone}
+\usepackage{tikz}
+\usepackage[svgnames]{xcolor}
+\usepackage{amsmath}
+\input{../tikzcom.tex}
+\usepackage{gpu_styles}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+	\node[gpu fixed, minimum width=38mm, minimum height=12mm] (h0) at (0,6) {Фиксированный\\конвейер};
+	\node[gpu shader, minimum width=48mm, minimum height=12mm] (h1) at (5,6) {Ранние шейдеры\\GeForce 3};
+	\node[gpu shader, minimum width=48mm, minimum height=12mm] (h2) at (10.5,6) {Shader Model 2.0\\Radeon 9700 / DirectX 9};
+	\foreach \y/\text in {
+		4.75/{Алгоритм обработки},
+		3.55/{Длина программы},
+		2.35/{Числовые вычисления},
+		1.15/{Управление выполнением}
+	}{
+		\node[gpu io, minimum width=31mm, minimum height=10mm] at (-3.5,\y) {\text};
+	}
+	\node[gpu block, minimum width=38mm, minimum height=10mm] at (0,4.75) {Готовые режимы};
+	\node[gpu block, minimum width=38mm, minimum height=10mm] at (0,3.55) {Нет программы};
+	\node[gpu block, minimum width=38mm, minimum height=10mm] at (0,2.35) {Фиксированная точность};
+	\node[gpu block, minimum width=38mm, minimum height=10mm] at (0,1.15) {Нет ветвлений};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (5,4.75) {Небольшая программа};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (10.5,4.75) {Более длинная программа};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (5,3.55) {Сильно ограничена};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (10.5,3.55) {Больше инструкций и регистров};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (5,2.35) {Ограниченная точность};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (10.5,2.35) {Плавающая точка};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (5,1.15) {Жёсткие ограничения};
+	\node[gpu block, minimum width=48mm, minimum height=10mm] at (10.5,1.15) {Более гибкие операции};
+	\node[gpu label] at (3.5,0) {Развитие идёт от выбора режимов к универсальной вычислительной модели};
+\end{tikzpicture}
+\end{document}
