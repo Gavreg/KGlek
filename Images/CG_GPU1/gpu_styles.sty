@@ -1,0 +1,26 @@
+\ProvidesPackage{gpu_styles}
+
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{calc}
+\usetikzlibrary{positioning}
+\usetikzlibrary{fit}
+\usetikzlibrary{backgrounds}
+
+\setdefaultlanguage{russian}
+
+\tikzset{
+	gpu block/.style={
+		draw, thick, rounded corners=2pt, align=center,
+		minimum height=8mm, inner sep=4pt, fill=blue!8
+	},
+	gpu fixed/.style={gpu block, fill=orange!18},
+	gpu shader/.style={gpu block, fill=cyan!20},
+	gpu memory/.style={gpu block, fill=green!12},
+	gpu special/.style={gpu block, fill=red!12},
+	gpu control/.style={gpu block, fill=violet!10},
+	gpu io/.style={gpu block, fill=gray!12},
+	gpu arrow/.style={-Latex, thick},
+	gpu data/.style={Latex-Latex, thick, green!40!black},
+	gpu label/.style={font=\small\itshape, align=center},
+	gpu border/.style={draw, dashed, thick, inner sep=6pt}
+}
